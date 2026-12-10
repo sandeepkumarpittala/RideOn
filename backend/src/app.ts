@@ -3,6 +3,8 @@ import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import morgan from 'morgan';
+import authRoutes from './routes/auth.routes.js';
+
 import type {
   Request,
   Response,
@@ -46,6 +48,9 @@ app.get('/api/health', (_req: Request, res: Response) => {
     uptime: process.uptime(),
   });
 });
+
+// Authentication routes
+app.use('/api/auth', authRoutes);
 
 // Handle unknown routes
 app.use((req: Request, res: Response) => {
