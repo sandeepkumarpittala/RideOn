@@ -1,0 +1,74 @@
+
+import { Routes, Route } from 'react-router-dom';
+
+import MainLayout from '../components/layout/MainLayout';
+
+import HomePage from '../pages/HomePage';
+import LoginPage from '../pages/auth/LoginPage';
+import RegisterPage from '../pages/auth/RegisterPage';
+import DashboardPage from '../pages/dashboard/DashboardPage';
+import FindRidePage from '../pages/rides/FindRidePage';
+import OfferRidePage from '../pages/rides/OfferRidePage';
+import NotFoundPage from '../pages/NotFoundPage';
+import ApiTestPage from '../pages/ApiTestPage';
+
+import ProtectedRoute from './ProtectedRoute';
+import GuestRoute from './GuestRoute';
+
+export default function AppRoutes() {
+  return (
+    <Routes>
+      <Route element={<MainLayout />}>
+
+        {/* Public routes */}
+        <Route index element={<HomePage />} />
+
+        <Route
+          path="rides/find"
+          element={<FindRidePage />}
+        />
+
+        {/* Guest-only routes */}
+        <Route element={<GuestRoute />}>
+          <Route
+            path="login"
+            element={<LoginPage />}
+          />
+
+          <Route
+            path="register"
+            element={<RegisterPage />}
+          />
+        </Route>
+
+        {/* Protected routes */}
+        <Route element={<ProtectedRoute />}>
+          <Route
+            path="dashboard"
+            element={<DashboardPage />}
+          />
+
+          <Route
+            path="rides/offer"
+            element={<OfferRidePage />}
+          />
+        </Route>
+
+        {/* Development-only route */}
+        {import.meta.env.DEV && (
+          <Route
+            path="api-test"
+            element={<ApiTestPage />}
+          />
+        )}
+
+        {/* 404 route */}
+        <Route
+          path="*"
+          element={<NotFoundPage />}
+        />
+
+      </Route>
+    </Routes>
+  );
+}
