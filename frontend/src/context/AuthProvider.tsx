@@ -1,4 +1,3 @@
-
 import {
   useEffect,
   useState,
@@ -16,6 +15,10 @@ import {
 } from '../services/auth.service';
 
 import {
+  updateUserProfile,
+} from '../services/user.service';
+
+import {
   getToken,
   setToken,
   removeToken,
@@ -26,6 +29,10 @@ import type {
   LoginRequest,
   RegisterRequest,
 } from '../types/auth.types';
+
+import type {
+  UpdateProfileRequest,
+} from '../types/user.types';
 
 interface AuthProviderProps {
   children: ReactNode;
@@ -70,7 +77,6 @@ export default function AuthProvider({
             ? error.response?.status
             : undefined;
 
-          // Remove invalid or inactive sessions.
           if (
             status === 401 ||
             status === 403 ||
@@ -118,6 +124,32 @@ export default function AuthProvider({
     setUser(user);
   }
 
+  // Update the authenticated user's profile.
+  async function updateProfile(
+    payload: UpdateProfileRequest,
+  ): Promise<User> {
+    if (!token || !user) {
+      throw new Error('Authentication required');
+    }
+
+    const response = await updateUserProfile(
+      payload,
+      token,
+    );
+
+    const updatedUser = response.data.user;
+
+    // Prevent a pending request from restoring
+    // user information after logout or account change.
+    if (getToken() !== token) {
+      throw new Error('Your session has changed');
+    }
+
+    setUser(updatedUser);
+
+    return updatedUser;
+  }
+
   // Clear the local authentication session.
   function logout() {
     removeToken();
@@ -136,6 +168,7 @@ export default function AuthProvider({
         isLoading,
         login,
         register,
+        updateProfile,
         logout,
       }}
     >

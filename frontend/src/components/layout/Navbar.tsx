@@ -1,6 +1,11 @@
-
 import { useEffect, useRef, useState } from 'react';
-import { Link, NavLink, useNavigate } from 'react-router-dom';
+
+import {
+  Link,
+  NavLink,
+  useNavigate,
+} from 'react-router-dom';
+
 import {
   Bike,
   Menu,
@@ -22,7 +27,9 @@ const navigationLinks = [
 
 export default function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [isAccountOpen, setIsAccountOpen] = useState(false);
+
+  const [isAccountOpen, setIsAccountOpen] =
+    useState(false);
 
   const accountRef = useRef<HTMLDivElement>(null);
 
@@ -35,7 +42,8 @@ export default function Navbar() {
     logout,
   } = useAuth();
 
-  const firstName = user?.name.trim().split(/\s+/)[0] || 'Rider';
+  const firstName =
+    user?.name.trim().split(/\s+/)[0] || 'Rider';
 
   const initials =
     user?.name
@@ -46,23 +54,30 @@ export default function Navbar() {
       .join('')
       .toUpperCase() || 'R';
 
+  // Close navigation menus
   function closeMenu() {
     setIsMenuOpen(false);
     setIsAccountOpen(false);
   }
 
+  // Handle user logout
   function handleLogout() {
     logout();
     closeMenu();
-    navigate('/login', { replace: true });
+
+    navigate('/login', {
+      replace: true,
+    });
   }
 
-  // Close account dropdown when clicking outside.
+  // Close account dropdown when clicking outside
   useEffect(() => {
     function handleOutsideClick(event: MouseEvent) {
       if (
         accountRef.current &&
-        !accountRef.current.contains(event.target as Node)
+        !accountRef.current.contains(
+          event.target as Node,
+        )
       ) {
         setIsAccountOpen(false);
       }
@@ -75,21 +90,37 @@ export default function Navbar() {
       }
     }
 
-    document.addEventListener('mousedown', handleOutsideClick);
-    document.addEventListener('keydown', handleEscape);
+    document.addEventListener(
+      'mousedown',
+      handleOutsideClick,
+    );
+
+    document.addEventListener(
+      'keydown',
+      handleEscape,
+    );
 
     return () => {
-      document.removeEventListener('mousedown', handleOutsideClick);
-      document.removeEventListener('keydown', handleEscape);
+      document.removeEventListener(
+        'mousedown',
+        handleOutsideClick,
+      );
+
+      document.removeEventListener(
+        'keydown',
+        handleEscape,
+      );
     };
   }, []);
 
   return (
     <header className="sticky top-0 z-50 border-b border-slate-200 bg-white">
+
       <nav
         aria-label="Main navigation"
         className="mx-auto flex h-18 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8"
       >
+
         {/* Brand logo */}
         <Link
           to="/"
@@ -97,7 +128,10 @@ export default function Navbar() {
           className="flex items-center gap-2.5"
         >
           <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-white">
-            <Bike className="h-6 w-6" aria-hidden="true" />
+            <Bike
+              className="h-6 w-6"
+              aria-hidden="true"
+            />
           </span>
 
           <span className="text-2xl font-bold tracking-tight text-primary">
@@ -107,6 +141,7 @@ export default function Navbar() {
 
         {/* Desktop navigation */}
         <div className="hidden items-center gap-8 md:flex">
+
           {navigationLinks.map((link) => (
             <NavLink
               key={link.path}
@@ -125,10 +160,12 @@ export default function Navbar() {
               {link.label}
             </NavLink>
           ))}
+
         </div>
 
         {/* Desktop authentication */}
         <div className="hidden items-center gap-4 md:flex">
+
           {isLoading ? (
             <div
               role="status"
@@ -136,21 +173,32 @@ export default function Navbar() {
               className="h-10 w-28 animate-pulse rounded-lg bg-slate-100"
             />
           ) : isAuthenticated && user ? (
-            <div ref={accountRef} className="relative">
+
+            <div
+              ref={accountRef}
+              className="relative"
+            >
+
+              {/* Account dropdown button */}
               <button
                 type="button"
                 aria-label="Account options"
                 aria-expanded={isAccountOpen}
                 aria-controls="account-dropdown"
                 onClick={() =>
-                  setIsAccountOpen((previous) => !previous)
+                  setIsAccountOpen(
+                    (previous) => !previous,
+                  )
                 }
                 className="flex items-center gap-2.5 rounded-xl px-3 py-2 transition-colors hover:bg-slate-50"
               >
+
+                {/* User avatar */}
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary-light text-sm font-bold text-primary">
                   {initials}
                 </span>
 
+                {/* User first name */}
                 <span className="max-w-28 truncate text-sm font-semibold text-heading">
                   {firstName}
                 </span>
@@ -161,6 +209,7 @@ export default function Navbar() {
                     isAccountOpen && 'rotate-180',
                   )}
                 />
+
               </button>
 
               {/* Account dropdown */}
@@ -169,7 +218,10 @@ export default function Navbar() {
                   id="account-dropdown"
                   className="absolute right-0 top-full mt-3 w-64 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg"
                 >
+
+                  {/* Account information */}
                   <div className="border-b border-slate-200 px-4 py-4">
+
                     <p className="text-xs font-medium text-muted">
                       Signed in as
                     </p>
@@ -181,20 +233,67 @@ export default function Navbar() {
                     <p className="mt-1 truncate text-xs text-muted">
                       {user.email}
                     </p>
+
                   </div>
 
+                  {/* Account navigation */}
                   <div className="p-2">
-                    <Link
+
+                    {/* Dashboard */}
+                    <NavLink
                       to="/dashboard"
                       onClick={closeMenu}
-                      className="flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium text-slate-700 hover:bg-primary-light hover:text-primary"
+                      className={({ isActive }) =>
+                        cn(
+                          'flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium transition-colors',
+                          isActive
+                            ? 'bg-primary-light text-primary'
+                            : 'text-slate-700 hover:bg-primary-light hover:text-primary',
+                        )
+                      }
                     >
                       <LayoutDashboard className="h-4 w-4" />
                       Dashboard
-                    </Link>
+                    </NavLink>
+
+                    {/* My Profile */}
+                    <NavLink
+                      to="/profile"
+                      onClick={closeMenu}
+                      className={({ isActive }) =>
+                        cn(
+                          'flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium transition-colors',
+                          isActive
+                            ? 'bg-primary-light text-primary'
+                            : 'text-slate-700 hover:bg-primary-light hover:text-primary',
+                        )
+                      }
+                    >
+                      <User className="h-4 w-4" />
+                      My Profile
+                    </NavLink>
+                    {/* My Vehicles */}
+<NavLink
+  to="/vehicles"
+  onClick={closeMenu}
+  className={({ isActive }) =>
+    cn(
+      'flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium transition-colors',
+      isActive
+        ? 'bg-primary-light text-primary'
+        : 'text-slate-700 hover:bg-primary-light hover:text-primary',
+    )
+  }
+>
+  <Bike className="h-4 w-4" />
+  My Vehicles
+</NavLink>
+
                   </div>
 
+                  {/* Logout */}
                   <div className="border-t border-slate-200 p-2">
+
                     <button
                       type="button"
                       onClick={handleLogout}
@@ -203,14 +302,22 @@ export default function Navbar() {
                       <LogOut className="h-4 w-4" />
                       Log out
                     </button>
+
                   </div>
+
                 </div>
               )}
+
             </div>
+
           ) : (
+
+            /* Guest authentication buttons */
             <>
+
               <Link
                 to="/login"
+                onClick={closeMenu}
                 className="text-sm font-medium text-slate-700 hover:text-primary"
               >
                 Log in
@@ -218,18 +325,24 @@ export default function Navbar() {
 
               <Link
                 to="/register"
+                onClick={closeMenu}
                 className="rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-primary-dark"
               >
                 Sign up
               </Link>
+
             </>
+
           )}
+
         </div>
 
         {/* Mobile menu toggle */}
         <button
           type="button"
-          aria-label={isMenuOpen ? 'Close menu' : 'Open menu'}
+          aria-label={
+            isMenuOpen ? 'Close menu' : 'Open menu'
+          }
           aria-expanded={isMenuOpen}
           aria-controls="mobile-navigation"
           onClick={() =>
@@ -237,12 +350,15 @@ export default function Navbar() {
           }
           className="rounded-lg p-2 text-slate-700 hover:bg-slate-100 md:hidden"
         >
+
           {isMenuOpen ? (
             <X className="h-6 w-6" />
           ) : (
             <Menu className="h-6 w-6" />
           )}
+
         </button>
+
       </nav>
 
       {/* Mobile navigation */}
@@ -251,7 +367,10 @@ export default function Navbar() {
         hidden={!isMenuOpen}
         className="border-t border-slate-200 bg-white px-4 py-4 md:hidden"
       >
+
         <div className="flex flex-col gap-2">
+
+          {/* Main navigation links */}
           {navigationLinks.map((link) => (
             <NavLink
               key={link.path}
@@ -273,19 +392,29 @@ export default function Navbar() {
 
           <div className="my-2 border-t border-slate-200" />
 
+          {/* Mobile authentication */}
           {isLoading ? (
-            <p role="status" className="px-4 py-3 text-sm text-muted">
+
+            <p
+              role="status"
+              className="px-4 py-3 text-sm text-muted"
+            >
               Loading account...
             </p>
+
           ) : isAuthenticated && user ? (
+
             <>
+
               {/* Mobile account details */}
               <div className="mb-2 flex items-center gap-3 rounded-xl bg-primary-light p-4">
+
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary font-bold text-white">
                   {initials}
                 </span>
 
                 <div className="min-w-0">
+
                   <p className="truncate text-sm font-semibold text-heading">
                     {user.name}
                   </p>
@@ -293,18 +422,61 @@ export default function Navbar() {
                   <p className="truncate text-xs text-muted">
                     {user.email}
                   </p>
+
                 </div>
+
               </div>
 
-              <Link
+              {/* Mobile dashboard */}
+              <NavLink
                 to="/dashboard"
                 onClick={closeMenu}
-                className="flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                className={({ isActive }) =>
+                  cn(
+                    'flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium',
+                    isActive
+                      ? 'bg-primary-light text-primary'
+                      : 'text-slate-700 hover:bg-slate-50',
+                  )
+                }
               >
                 <LayoutDashboard className="h-5 w-5" />
                 Dashboard
-              </Link>
+              </NavLink>
 
+              {/* Mobile My Profile */}
+              <NavLink
+                to="/profile"
+                onClick={closeMenu}
+                className={({ isActive }) =>
+                  cn(
+                    'flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium',
+                    isActive
+                      ? 'bg-primary-light text-primary'
+                      : 'text-slate-700 hover:bg-slate-50',
+                  )
+                }
+              >
+                <User className="h-5 w-5" />
+                My Profile
+              </NavLink>
+              {/* Mobile My Vehicles */}
+<NavLink
+  to="/vehicles"
+  onClick={closeMenu}
+  className={({ isActive }) =>
+    cn(
+      'flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium',
+      isActive
+        ? 'bg-primary-light text-primary'
+        : 'text-slate-700 hover:bg-slate-50',
+    )
+  }
+>
+  <Bike className="h-5 w-5" />
+  My Vehicles
+</NavLink>
+              {/* Mobile logout */}
               <button
                 type="button"
                 onClick={handleLogout}
@@ -313,9 +485,14 @@ export default function Navbar() {
                 <LogOut className="h-5 w-5" />
                 Log out
               </button>
+
             </>
+
           ) : (
+
             <>
+
+              {/* Mobile login */}
               <Link
                 to="/login"
                 onClick={closeMenu}
@@ -325,6 +502,7 @@ export default function Navbar() {
                 Log in
               </Link>
 
+              {/* Mobile registration */}
               <Link
                 to="/register"
                 onClick={closeMenu}
@@ -332,10 +510,15 @@ export default function Navbar() {
               >
                 Sign up
               </Link>
+
             </>
+
           )}
+
         </div>
+
       </div>
+
     </header>
   );
 }

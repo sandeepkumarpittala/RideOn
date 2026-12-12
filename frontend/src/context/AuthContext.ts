@@ -6,6 +6,10 @@ import type {
   RegisterRequest,
 } from '../types/auth.types';
 
+import type {
+  UpdateProfileRequest,
+} from '../types/user.types';
+
 export interface AuthContextType {
   user: User | null;
   token: string | null;
@@ -17,6 +21,10 @@ export interface AuthContextType {
   register: (
     payload: RegisterRequest,
   ) => Promise<void>;
+
+  updateProfile: (
+    payload: UpdateProfileRequest,
+  ) => Promise<User>;
 
   logout: () => void;
 }

@@ -1,4 +1,3 @@
-
 import { Routes, Route } from 'react-router-dom';
 
 import MainLayout from '../components/layout/MainLayout';
@@ -7,6 +6,8 @@ import HomePage from '../pages/HomePage';
 import LoginPage from '../pages/auth/LoginPage';
 import RegisterPage from '../pages/auth/RegisterPage';
 import DashboardPage from '../pages/dashboard/DashboardPage';
+import ProfilePage from '../pages/profile/ProfilePage';
+import MyVehiclesPage from '../pages/vehicles/MyVehiclesPage';
 import FindRidePage from '../pages/rides/FindRidePage';
 import OfferRidePage from '../pages/rides/OfferRidePage';
 import NotFoundPage from '../pages/NotFoundPage';
@@ -30,6 +31,7 @@ export default function AppRoutes() {
 
         {/* Guest-only routes */}
         <Route element={<GuestRoute />}>
+
           <Route
             path="login"
             element={<LoginPage />}
@@ -39,19 +41,32 @@ export default function AppRoutes() {
             path="register"
             element={<RegisterPage />}
           />
+
         </Route>
 
         {/* Protected routes */}
         <Route element={<ProtectedRoute />}>
+
           <Route
             path="dashboard"
             element={<DashboardPage />}
           />
 
           <Route
+            path="profile"
+            element={<ProfilePage />}
+          />
+
+          <Route
+            path="vehicles"
+            element={<MyVehiclesPage />}
+          />
+
+          <Route
             path="rides/offer"
             element={<OfferRidePage />}
           />
+
         </Route>
 
         {/* Development-only route */}

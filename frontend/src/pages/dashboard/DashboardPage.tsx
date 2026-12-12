@@ -123,7 +123,32 @@ export default function DashboardPage() {
             Quick actions
           </h2>
 
-          <div className="grid gap-5 md:grid-cols-2">
+          <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+            {/* My Vehicles */}
+<div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+
+  <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-xl bg-primary-light text-primary">
+    <Bike className="h-7 w-7" />
+  </div>
+
+  <h3 className="text-xl font-bold text-heading">
+    My Vehicles
+  </h3>
+
+  <p className="mt-2 text-sm leading-relaxed text-muted">
+    Register your motorcycle or scooter and manage
+    your vehicles for shared journeys.
+  </p>
+
+  <Link
+    to="/vehicles"
+    className="mt-6 inline-flex items-center gap-2 rounded-lg border border-primary px-5 py-3 text-sm font-semibold text-primary transition-colors hover:bg-primary-light"
+  >
+    Manage vehicles
+    <ArrowRight className="h-4 w-4" />
+  </Link>
+
+</div>
 
             {/* Find a ride */}
             <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
