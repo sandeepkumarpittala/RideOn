@@ -1,3 +1,4 @@
+
 import mongoose, {
   Schema,
   type Types,
@@ -23,6 +24,8 @@ export interface IVehicle {
   passengerCapacity: number;
 
   isActive: boolean;
+
+  rideRevision: number;
 
   createdAt: Date;
 
@@ -95,10 +98,30 @@ const vehicleSchema = new Schema<IVehicle>(
       type: Boolean,
       default: true,
     },
+
+    // Internal ride concurrency coordination
+    rideRevision: {
+      type: Number,
+      default: 0,
+      required: true,
+      min: 0,
+      select: false,
+    },
   },
 
   {
     timestamps: true,
+
+    toJSON: {
+      transform: (_doc, ret) => {
+        Reflect.deleteProperty(
+          ret,
+          'rideRevision',
+        );
+
+        return ret;
+      },
+    },
   },
 );
 

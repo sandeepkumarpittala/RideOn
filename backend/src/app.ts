@@ -1,22 +1,31 @@
+
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import morgan from 'morgan';
 
-import type {
-  Request,
-  Response,
-  NextFunction,
-} from 'express';
+import type { Request, Response } from 'express';
 
 import authRoutes from './routes/auth.routes.js';
 import userRoutes from './routes/user.routes.js';
 import vehicleRoutes from './routes/vehicle.routes.js';
+import rideRoutes from './routes/ride.routes.js';
+
+import { errorHandler } from './middleware/error.middleware.js';
+
+import { apiLimiter } from './middleware/rate-limit.middleware.js';
 
 const app = express();
 
 // Security middleware
 app.use(helmet());
+
+// HTTP request logging
+// Do not log URLs, query parameters,
+// request bodies, headers or credentials.
+app.use(
+  morgan('[HTTP] :method :status :response-time ms'),
+);
 
 // CORS configuration
 app.use(
@@ -28,6 +37,33 @@ app.use(
     credentials: true,
   }),
 );
+
+// Root endpoint
+// Exempt from API rate limiting.
+app.get('/', (_req: Request, res: Response) => {
+  res.status(200).json({
+    success: true,
+    message: 'Welcome to Ride On API',
+  });
+});
+
+// Health check endpoint
+// Exempt from API rate limiting.
+app.get(
+  '/api/health',
+  (_req: Request, res: Response) => {
+    res.status(200).json({
+      success: true,
+      message: 'Ride On API is running',
+      timestamp: new Date().toISOString(),
+      uptime: process.uptime(),
+    });
+  },
+);
+
+// General API rate limiting.
+// Apply before request body parsing.
+app.use('/api', apiLimiter);
 
 // Request body parsing
 app.use(
@@ -42,36 +78,11 @@ app.use(
   }),
 );
 
-// HTTP request logging
-app.use(morgan('dev'));
-
-// Root endpoint
-app.get('/', (_req: Request, res: Response) => {
-  res.status(200).json({
-    success: true,
-    message: 'Welcome to Ride On API',
-  });
-});
-
-// Health check endpoint
-app.get(
-  '/api/health',
-  (_req: Request, res: Response) => {
-    res.status(200).json({
-      success: true,
-      message: 'Ride On API is running',
-      timestamp: new Date().toISOString(),
-      uptime: process.uptime(),
-    });
-  },
-);
-
 // API routes
 app.use('/api/auth', authRoutes);
-
 app.use('/api/users', userRoutes);
-
 app.use('/api/vehicles', vehicleRoutes);
+app.use('/api/rides', rideRoutes);
 
 // 404 handler
 app.use((_req: Request, res: Response) => {
@@ -81,25 +92,7 @@ app.use((_req: Request, res: Response) => {
   });
 });
 
-// Global error handler
-app.use(
-  (
-    error: unknown,
-    _req: Request,
-    res: Response,
-    next: NextFunction,
-  ) => {
-    console.error(error);
-
-    if (res.headersSent) {
-      return next(error);
-    }
-
-    res.status(500).json({
-      success: false,
-      message: 'Internal server error',
-    });
-  },
-);
+// Centralized error-handling middleware
+app.use(errorHandler);
 
 export default app;

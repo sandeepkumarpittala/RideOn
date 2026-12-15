@@ -1,3 +1,4 @@
+
 import { Routes, Route } from 'react-router-dom';
 
 import MainLayout from '../components/layout/MainLayout';
@@ -10,6 +11,9 @@ import ProfilePage from '../pages/profile/ProfilePage';
 import MyVehiclesPage from '../pages/vehicles/MyVehiclesPage';
 import FindRidePage from '../pages/rides/FindRidePage';
 import OfferRidePage from '../pages/rides/OfferRidePage';
+import RideDetailsPage from '../pages/rides/RideDetailsPage';
+import MyRidesPage from '../pages/rides/MyRidesPage';
+import EditRidePage from '../pages/rides/EditRidePage';
 import NotFoundPage from '../pages/NotFoundPage';
 import ApiTestPage from '../pages/ApiTestPage';
 
@@ -27,6 +31,11 @@ export default function AppRoutes() {
         <Route
           path="rides/find"
           element={<FindRidePage />}
+        />
+
+        <Route
+          path="rides/:rideId"
+          element={<RideDetailsPage />}
         />
 
         {/* Guest-only routes */}
@@ -65,6 +74,16 @@ export default function AppRoutes() {
           <Route
             path="rides/offer"
             element={<OfferRidePage />}
+          />
+
+          <Route
+            path="rides/my"
+            element={<MyRidesPage />}
+          />
+
+          <Route
+            path="rides/:rideId/edit"
+            element={<EditRidePage />}
           />
 
         </Route>

@@ -1,20 +1,31 @@
+
 import type { AuthRequest } from '../middleware/auth.middleware.js';
-import type { Request, Response } from 'express';
+
+import type {
+  Request,
+  Response,
+  NextFunction,
+} from 'express';
+
 import bcrypt from 'bcrypt';
 
 import User from '../models/user.model.js';
+
 import {
   registerSchema,
   loginSchema,
 } from '../validators/auth.validator.js';
+
 import { generateToken } from '../utils/jwt.js';
 
+// Register a new user
 export const register = async (
   req: Request,
-  res: Response
+  res: Response,
+  next: NextFunction,
 ): Promise<void> => {
   try {
-    // 1. Validate request body
+    // Validate request body
     const result = registerSchema.safeParse(req.body);
 
     if (!result.success) {
@@ -26,12 +37,18 @@ export const register = async (
           message: issue.message,
         })),
       });
+
       return;
     }
 
-    const { name, email, password, phone } = result.data;
+    const {
+      name,
+      email,
+      password,
+      phone,
+    } = result.data;
 
-    // 2. Check whether the user already exists
+    // Check whether the email is already registered
     const existingUser = await User.findOne({ email });
 
     if (existingUser) {
@@ -39,13 +56,17 @@ export const register = async (
         success: false,
         message: 'Email is already registered',
       });
+
       return;
     }
 
-    // 3. Hash the password
-    const hashedPassword = await bcrypt.hash(password, 12);
+    // Hash the password
+    const hashedPassword = await bcrypt.hash(
+      password,
+      12,
+    );
 
-    // 4. Create user in MongoDB
+    // Create the user
     const user = await User.create({
       name,
       email,
@@ -54,10 +75,10 @@ export const register = async (
       role: 'user',
     });
 
-    // 5. Generate JWT token
+    // Generate authentication token
     const token = generateToken(user._id.toString());
 
-    // 6. Return successful response
+    // Return safe user information
     res.status(201).json({
       success: true,
       message: 'Registration successful',
@@ -73,7 +94,7 @@ export const register = async (
       },
     });
   } catch (error) {
-    // Handle duplicate email database errors
+    // Preserve duplicate email handling
     if (
       typeof error === 'object' &&
       error !== null &&
@@ -84,24 +105,23 @@ export const register = async (
         success: false,
         message: 'Email is already registered',
       });
+
       return;
     }
 
-    console.error('Registration failed');
-
-    res.status(500).json({
-      success: false,
-      message: 'Internal server error',
-    });
+    // Forward unexpected errors
+    next(error);
   }
 };
 
+// Authenticate an existing user
 export const login = async (
   req: Request,
-  res: Response
+  res: Response,
+  next: NextFunction,
 ): Promise<void> => {
   try {
-    // 1. Validate login credentials
+    // Validate request body
     const result = loginSchema.safeParse(req.body);
 
     if (!result.success) {
@@ -113,27 +133,30 @@ export const login = async (
           message: issue.message,
         })),
       });
+
       return;
     }
 
     const { email, password } = result.data;
 
-    // 2. Find user and include password hash
-    const user = await User.findOne({ email })
-      .select('+password');
+    // Retrieve the user and password hash
+    const user = await User.findOne({
+      email,
+    }).select('+password');
 
     if (!user) {
       res.status(401).json({
         success: false,
         message: 'Invalid email or password',
       });
+
       return;
     }
 
-    // 3. Verify password
+    // Verify the password
     const isPasswordValid = await bcrypt.compare(
       password,
-      user.password
+      user.password,
     );
 
     if (!isPasswordValid) {
@@ -141,22 +164,24 @@ export const login = async (
         success: false,
         message: 'Invalid email or password',
       });
+
       return;
     }
 
-    // 4. Check account status
+    // Reject inactive accounts
     if (!user.isActive) {
       res.status(403).json({
         success: false,
         message: 'Your account is inactive',
       });
+
       return;
     }
 
-    // 5. Generate JWT token
+    // Generate authentication token
     const token = generateToken(user._id.toString());
 
-    // 6. Return successful response
+    // Return safe user information
     res.status(200).json({
       success: true,
       message: 'Login successful',
@@ -172,18 +197,16 @@ export const login = async (
       },
     });
   } catch (error) {
-    console.error('Login failed');
-
-    res.status(500).json({
-      success: false,
-      message: 'Internal server error',
-    });
+    // Forward unexpected errors
+    next(error);
   }
 };
 
+// Retrieve the authenticated user's profile
 export const getMe = async (
   req: AuthRequest,
-  res: Response
+  res: Response,
+  next: NextFunction,
 ): Promise<void> => {
   try {
     if (!req.user) {
@@ -191,6 +214,7 @@ export const getMe = async (
         success: false,
         message: 'Authentication required',
       });
+
       return;
     }
 
@@ -201,6 +225,7 @@ export const getMe = async (
         success: false,
         message: 'User not found',
       });
+
       return;
     }
 
@@ -221,11 +246,7 @@ export const getMe = async (
       },
     });
   } catch (error) {
-    console.error('Failed to retrieve user profile');
-
-    res.status(500).json({
-      success: false,
-      message: 'Internal server error',
-    });
+    // Forward unexpected errors
+    next(error);
   }
 };

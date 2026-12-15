@@ -289,6 +289,22 @@ export default function Navbar() {
   My Vehicles
 </NavLink>
 
+<NavLink
+  to="/rides/my"
+  onClick={closeMenu}
+  className={({ isActive }) =>
+    cn(
+      'flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium transition-colors',
+      isActive
+        ? 'bg-primary-light text-primary'
+        : 'text-slate-700 hover:bg-primary-light hover:text-primary',
+    )
+  }
+>
+  <Bike className="h-4 w-4" />
+  My Rides
+</NavLink>
+
                   </div>
 
                   {/* Logout */}
@@ -475,6 +491,22 @@ export default function Navbar() {
 >
   <Bike className="h-5 w-5" />
   My Vehicles
+</NavLink>
+
+<NavLink
+  to="/rides/my"
+  onClick={closeMenu}
+  className={({ isActive }) =>
+    cn(
+      'flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium',
+      isActive
+        ? 'bg-primary-light text-primary'
+        : 'text-slate-700 hover:bg-slate-50',
+    )
+  }
+>
+  <Bike className="h-5 w-5" />
+  My Rides
 </NavLink>
               {/* Mobile logout */}
               <button
