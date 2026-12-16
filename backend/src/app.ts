@@ -10,6 +10,7 @@ import authRoutes from './routes/auth.routes.js';
 import userRoutes from './routes/user.routes.js';
 import vehicleRoutes from './routes/vehicle.routes.js';
 import rideRoutes from './routes/ride.routes.js';
+import bookingRoutes from './routes/booking.routes.js';
 
 import { errorHandler } from './middleware/error.middleware.js';
 
@@ -83,6 +84,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/vehicles', vehicleRoutes);
 app.use('/api/rides', rideRoutes);
+app.use('/api/bookings', bookingRoutes);
 
 // 404 handler
 app.use((_req: Request, res: Response) => {

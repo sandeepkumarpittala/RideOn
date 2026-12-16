@@ -13,6 +13,8 @@ import FindRidePage from '../pages/rides/FindRidePage';
 import OfferRidePage from '../pages/rides/OfferRidePage';
 import RideDetailsPage from '../pages/rides/RideDetailsPage';
 import MyRidesPage from '../pages/rides/MyRidesPage';
+import MyBookingsPage from '../pages/bookings/MyBookingsPage';
+import DriverBookingsPage from '../pages/bookings/DriverBookingsPage';
 import EditRidePage from '../pages/rides/EditRidePage';
 import NotFoundPage from '../pages/NotFoundPage';
 import ApiTestPage from '../pages/ApiTestPage';
@@ -79,6 +81,16 @@ export default function AppRoutes() {
           <Route
             path="rides/my"
             element={<MyRidesPage />}
+          />
+
+          <Route
+            path="bookings/my"
+            element={<MyBookingsPage />}
+          />
+
+          <Route
+            path="bookings/driver"
+            element={<DriverBookingsPage />}
           />
 
           <Route

@@ -6,7 +6,7 @@ import {
   useNavigate,
 } from 'react-router-dom';
 
-import {
+import { Ticket,
   Bike,
   Menu,
   X,
@@ -305,6 +305,38 @@ export default function Navbar() {
   My Rides
 </NavLink>
 
+<NavLink
+  to="/bookings/my"
+  onClick={closeMenu}
+  className={({ isActive }) =>
+    cn(
+      'flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium transition-colors',
+      isActive
+        ? 'bg-primary-light text-primary'
+        : 'text-slate-700 hover:bg-primary-light hover:text-primary',
+    )
+  }
+>
+  <Ticket className="h-4 w-4" />
+  My Bookings
+</NavLink>
+
+<NavLink
+  to="/bookings/driver"
+  onClick={closeMenu}
+  className={({ isActive }) =>
+    cn(
+      'flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium transition-colors',
+      isActive
+        ? 'bg-primary-light text-primary'
+        : 'text-slate-700 hover:bg-primary-light hover:text-primary',
+    )
+  }
+>
+  <Ticket className="h-4 w-4" />
+  Driver Bookings
+</NavLink>
+
                   </div>
 
                   {/* Logout */}
@@ -507,6 +539,38 @@ export default function Navbar() {
 >
   <Bike className="h-5 w-5" />
   My Rides
+</NavLink>
+
+<NavLink
+  to="/bookings/my"
+  onClick={closeMenu}
+  className={({ isActive }) =>
+    cn(
+      'flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium',
+      isActive
+        ? 'bg-primary-light text-primary'
+        : 'text-slate-700 hover:bg-slate-50',
+    )
+  }
+>
+  <Ticket className="h-5 w-5" />
+  My Bookings
+</NavLink>
+
+<NavLink
+  to="/bookings/driver"
+  onClick={closeMenu}
+  className={({ isActive }) =>
+    cn(
+      'flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium',
+      isActive
+        ? 'bg-primary-light text-primary'
+        : 'text-slate-700 hover:bg-slate-50',
+    )
+  }
+>
+  <Ticket className="h-5 w-5" />
+  Driver Bookings
 </NavLink>
               {/* Mobile logout */}
               <button

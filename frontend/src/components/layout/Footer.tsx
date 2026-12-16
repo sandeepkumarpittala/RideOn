@@ -18,6 +18,8 @@ const guestLinks = [
 const authenticatedLinks = [
   { label: 'Dashboard', path: '/dashboard' },
   { label: 'My Rides', path: '/rides/my' },
+  { label: 'My Bookings', path: '/bookings/my' },
+  { label: 'Driver Bookings', path: '/bookings/driver' },
   { label: 'My Vehicles', path: '/vehicles' },
   { label: 'My Profile', path: '/profile' },
 ];

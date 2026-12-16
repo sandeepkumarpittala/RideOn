@@ -1,4 +1,4 @@
-﻿
+
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 
@@ -16,6 +16,7 @@ import {
   MapPin,
   List,
   RefreshCw,
+  Ticket,
 } from 'lucide-react';
 
 import { useAuth } from '../../hooks/useAuth';
@@ -64,6 +65,24 @@ const quickActions = [
     icon: Bike,
     path: '/vehicles',
     buttonLabel: 'Manage vehicles',
+  },
+
+  {
+    title: 'My Bookings',
+    description:
+      'Manage your reserved seats, view journey history and cancel eligible bookings.',
+    icon: Ticket,
+    path: '/bookings/my',
+    buttonLabel: 'View bookings',
+  },
+
+  {
+    title: 'Driver Bookings',
+    description:
+      'Manage passenger reservations, start journeys and complete trips.',
+    icon: Ticket,
+    path: '/bookings/driver',
+    buttonLabel: 'Manage bookings',
   },
 ];
 
@@ -342,7 +361,7 @@ function DashboardContent({
             Quick actions
           </h2>
 
-          <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
 
             {quickActions.map(
               ({

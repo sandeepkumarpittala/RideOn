@@ -12,8 +12,9 @@ import {
   Info,
   ShieldCheck,
   RefreshCw,
-  Clock,
 } from 'lucide-react';
+
+import BookRideButton from '../../components/bookings/BookRideButton';
 
 import Card from '../../components/ui/Card';
 import Button from '../../components/ui/Button';
@@ -283,7 +284,7 @@ function RideDetailsContent({
                 </div>
 
                 <span className="rounded-full bg-primary-light px-3 py-1.5 text-sm font-medium text-primary">
-                  Available
+                  {ride.status === 'booked' ? 'Booked' : 'Available'}
                 </span>
 
               </div>
@@ -480,27 +481,20 @@ function RideDetailsContent({
 
               ) : (
 
-                <>
-
-                  <Button
-                    disabled
-                    size="lg"
-                    className="w-full"
-                  >
-                    <Clock
-                      className="h-4 w-4"
-                      aria-hidden="true"
-                    />
-
-                    Booking coming soon
-                  </Button>
-
-                  <p className="text-center text-xs leading-relaxed text-muted">
-                    Passenger booking will be available
-                    in a future update.
-                  </p>
-
-                </>
+                <BookRideButton
+                  ride={ride}
+                  onBooked={() => {
+                    setRide((previous) =>
+                      previous
+                        ? {
+                            ...previous,
+                            status: 'booked',
+                            availableSeats: 0,
+                          }
+                        : previous,
+                    );
+                  }}
+                />
 
               )}
 
