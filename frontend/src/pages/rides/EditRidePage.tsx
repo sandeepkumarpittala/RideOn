@@ -1,3 +1,16 @@
+import AddressSearch from '../../components/maps/AddressSearch';
+import LocationPicker from '../../components/maps/LocationPicker';
+
+import type {
+  Coordinates,
+} from '../../types/location.types';
+
+import {
+  getRideCoordinates,
+  coordinatesEqual,
+  buildLocationPayload,
+} from '../../utils/geo.utils';
+
 
 import { useEffect, useRef, useState } from 'react';
 import {
@@ -324,9 +337,32 @@ function EditRideForm({
 
   const defaultValues = getDefaultValues(ride);
 
+  const initialOrigin =
+    getRideCoordinates(ride.origin);
+
+  const initialDestination =
+    getRideCoordinates(ride.destination);
+
+  const [originCoordinates, setOriginCoordinates] =
+    useState<Coordinates | null>(initialOrigin);
+
+  const [destinationCoordinates, setDestinationCoordinates] =
+    useState<Coordinates | null>(initialDestination);
+
+  const coordinatesChanged =
+    !coordinatesEqual(
+      originCoordinates,
+      initialOrigin,
+    ) ||
+    !coordinatesEqual(
+      destinationCoordinates,
+      initialDestination,
+    );
+
   const {
     register,
     handleSubmit,
+    setValue,
     formState: {
       errors,
       isSubmitting,
@@ -382,18 +418,30 @@ function EditRideForm({
       payload.vehicle = data.vehicle;
     }
 
-    if (data.pickup !== defaultValues.pickup) {
-      payload.origin = {
-        address: data.pickup,
-      };
+    if (
+      data.pickup !== defaultValues.pickup ||
+      !coordinatesEqual(
+        originCoordinates,
+        initialOrigin,
+      )
+    ) {
+      payload.origin = buildLocationPayload(
+        data.pickup,
+        originCoordinates,
+      );
     }
 
     if (
-      data.destination !== defaultValues.destination
+      data.destination !== defaultValues.destination ||
+      !coordinatesEqual(
+        destinationCoordinates,
+        initialDestination,
+      )
     ) {
-      payload.destination = {
-        address: data.destination,
-      };
+      payload.destination = buildLocationPayload(
+        data.destination,
+        destinationCoordinates,
+      );
     }
 
     if (
@@ -542,7 +590,11 @@ function EditRideForm({
               placeholder="Enter pickup location"
               maxLength={200}
               error={errors.pickup?.message}
-              {...register('pickup')}
+              {...register('pickup', {
+                onChange: () => {
+                  setOriginCoordinates(null);
+                },
+              })}
             />
 
             <Input
@@ -550,7 +602,75 @@ function EditRideForm({
               placeholder="Enter destination"
               maxLength={200}
               error={errors.destination?.message}
-              {...register('destination')}
+              {...register('destination', {
+                onChange: () => {
+                  setDestinationCoordinates(null);
+                },
+              })}
+            />
+
+            <AddressSearch
+              label="Search pickup location"
+              token={token}
+              disabled={isSubmitting}
+              onSelect={(location) => {
+                setValue(
+                  'pickup',
+                  location.address.slice(0, 200),
+                  {
+                    shouldDirty: true,
+                    shouldValidate: true,
+                  },
+                );
+
+                setOriginCoordinates({
+                  latitude: location.latitude,
+                  longitude: location.longitude,
+                });
+              }}
+            />
+
+            <AddressSearch
+              label="Search destination"
+              token={token}
+              disabled={isSubmitting}
+              onSelect={(location) => {
+                setValue(
+                  'destination',
+                  location.address.slice(0, 200),
+                  {
+                    shouldDirty: true,
+                    shouldValidate: true,
+                  },
+                );
+
+                setDestinationCoordinates({
+                  latitude: location.latitude,
+                  longitude: location.longitude,
+                });
+              }}
+            />
+
+            <LocationPicker
+              savedRoute={
+                !coordinatesChanged &&
+                ride.routeGeometry &&
+                typeof ride.routeDistanceMeters === 'number' &&
+                ride.routeDistanceMeters > 0 &&
+                typeof ride.routeDurationSeconds === 'number' &&
+                ride.routeDurationSeconds > 0
+                  ? {
+                      geometry: ride.routeGeometry,
+                      distanceMeters: ride.routeDistanceMeters,
+                      durationSeconds: ride.routeDurationSeconds,
+                    }
+                  : null
+              }
+              origin={originCoordinates}
+              destination={destinationCoordinates}
+              onOriginChange={setOriginCoordinates}
+              onDestinationChange={setDestinationCoordinates}
+              disabled={isSubmitting}
             />
 
             {/* Departure */}
@@ -658,7 +778,7 @@ function EditRideForm({
               size="lg"
               isLoading={isSubmitting}
               disabled={
-                !isDirty ||
+                (!isDirty && !coordinatesChanged) ||
                 vehicles.length === 0
               }
             >

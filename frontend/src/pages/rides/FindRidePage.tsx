@@ -1,4 +1,14 @@
-﻿
+import SmartSearchPanel from '../../components/rides/SmartSearchPanel';
+import AddressSearch from '../../components/maps/AddressSearch';
+import LocationPicker from '../../components/maps/LocationPicker';
+
+import { useAuth } from '../../hooks/useAuth';
+
+import type {
+  Coordinates,
+} from '../../types/location.types';
+
+
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
@@ -89,6 +99,9 @@ function getSortParams(
 }
 
 export default function FindRidePage() {
+  const [searchMode, setSearchMode] =
+    useState<'normal' | 'smart'>('normal');
+
   const [searchParams, setSearchParams] =
     useSearchParams();
 
@@ -183,6 +196,35 @@ export default function FindRidePage() {
 
       </div>
 
+      {/* Search mode selection */}
+      <div
+        className="mb-6 flex flex-wrap gap-3"
+        role="group"
+        aria-label="Ride search mode"
+      >
+        <Button
+          type="button"
+          variant={searchMode === 'normal' ? 'primary' : 'outline'}
+          aria-pressed={searchMode === 'normal'}
+          onClick={() => setSearchMode('normal')}
+        >
+          Normal Search
+        </Button>
+
+        <Button
+          type="button"
+          variant={searchMode === 'smart' ? 'primary' : 'outline'}
+          aria-pressed={searchMode === 'smart'}
+          onClick={() => setSearchMode('smart')}
+        >
+          Smart Search
+        </Button>
+      </div>
+
+      {searchMode === 'smart' ? (
+        <SmartSearchPanel />
+      ) : (
+        <>
       {/* Search form */}
       <RideSearchPanel
         key={searchKey}
@@ -225,6 +267,9 @@ export default function FindRidePage() {
         />
       )}
 
+        </>
+      )}
+
     </section>
   );
 }
@@ -248,10 +293,21 @@ function RideSearchPanel({
   onSearch,
   onClear,
 }: RideSearchPanelProps) {
+  const { token } = useAuth();
+
+  const [showMap, setShowMap] = useState(false);
+
+  const [originCoordinates, setOriginCoordinates] =
+    useState<Coordinates | null>(null);
+
+  const [destinationCoordinates, setDestinationCoordinates] =
+    useState<Coordinates | null>(null);
+
   const {
     register,
     handleSubmit,
     reset,
+    setValue,
     formState: { errors },
   } = useForm<RideSearchInput>({
     resolver: zodResolver(rideSearchSchema),
@@ -264,6 +320,10 @@ function RideSearchPanel({
   });
 
   function handleClear() {
+    setOriginCoordinates(null);
+    setDestinationCoordinates(null);
+    setShowMap(false);
+
     reset({
       pickup: '',
       destination: '',
@@ -287,7 +347,11 @@ function RideSearchPanel({
           placeholder="Enter pickup location"
           maxLength={100}
           error={errors.pickup?.message}
-          {...register('pickup')}
+          {...register('pickup', {
+            onChange: () => {
+              setOriginCoordinates(null);
+            },
+          })}
         />
 
         <Input
@@ -295,7 +359,11 @@ function RideSearchPanel({
           placeholder="Enter destination"
           maxLength={100}
           error={errors.destination?.message}
-          {...register('destination')}
+          {...register('destination', {
+            onChange: () => {
+              setDestinationCoordinates(null);
+            },
+          })}
         />
 
         <Input
@@ -324,6 +392,90 @@ function RideSearchPanel({
         </div>
 
       </form>
+
+      <div className="space-y-4 border-t border-slate-100 pt-4">
+        <Button
+          type="button"
+          variant="outline"
+          aria-expanded={showMap}
+          onClick={() => setShowMap((previous) => !previous)}
+        >
+          {showMap
+            ? 'Hide location map'
+            : 'Select locations on map'}
+        </Button>
+
+        {showMap && (
+          <div className="space-y-4">
+            <Alert
+              variant="info"
+              title="Map selection preview"
+            >
+              You can select pickup and destination points.
+              Ride search currently uses the address fields
+              above. Geographic matching is available
+              in Smart Search mode.
+            </Alert>
+
+            {token ? (
+              <div className="grid gap-4 md:grid-cols-2">
+                <AddressSearch
+                  label="Search pickup location"
+                  token={token}
+                  onSelect={(location) => {
+                    setValue(
+                      'pickup',
+                      location.address.slice(0, 100),
+                      {
+                        shouldDirty: true,
+                        shouldValidate: true,
+                      },
+                    );
+
+                    setOriginCoordinates({
+                      latitude: location.latitude,
+                      longitude: location.longitude,
+                    });
+                  }}
+                />
+
+                <AddressSearch
+                  label="Search destination"
+                  token={token}
+                  onSelect={(location) => {
+                    setValue(
+                      'destination',
+                      location.address.slice(0, 100),
+                      {
+                        shouldDirty: true,
+                        shouldValidate: true,
+                      },
+                    );
+
+                    setDestinationCoordinates({
+                      latitude: location.latitude,
+                      longitude: location.longitude,
+                    });
+                  }}
+                />
+              </div>
+            ) : (
+              <p className="text-sm text-muted">
+                Sign in to search addresses.
+                Manual map selection and normal ride
+                search are available without signing in.
+              </p>
+            )}
+
+            <LocationPicker
+              origin={originCoordinates}
+              destination={destinationCoordinates}
+              onOriginChange={setOriginCoordinates}
+              onDestinationChange={setDestinationCoordinates}
+            />
+          </div>
+        )}
+      </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
 

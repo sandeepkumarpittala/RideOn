@@ -4,6 +4,13 @@ import mongoose, {
   type Types,
 } from 'mongoose';
 
+import {
+  geoPointSchema,
+  geoLineStringSchema,
+  type IGeoPoint,
+  type IGeoLineString,
+} from './geo.schema.js';
+
 // Ride lifecycle statuses
 export type RideStatus =
   | 'published'
@@ -18,6 +25,7 @@ export interface IRideLocation {
   address: string;
   latitude?: number;
   longitude?: number;
+  point?: IGeoPoint;
 }
 
 // Ride interface
@@ -27,6 +35,10 @@ export interface IRide {
 
   origin: IRideLocation;
   destination: IRideLocation;
+
+  routeGeometry?: IGeoLineString;
+  routeDistanceMeters?: number;
+  routeDurationSeconds?: number;
 
   departureTime: Date;
 
@@ -68,6 +80,11 @@ const locationSchema = new Schema<IRideLocation>(
       },
     },
 
+    point: {
+      type: geoPointSchema,
+      default: undefined,
+    },
+
     longitude: {
       type: Number,
       min: -180,
@@ -106,6 +123,33 @@ const rideSchema = new Schema<IRide>(
     destination: {
       type: locationSchema,
       required: true,
+    },
+
+    routeGeometry: {
+      type: geoLineStringSchema,
+      default: undefined,
+    },
+
+    routeDistanceMeters: {
+      type: Number,
+      min: 0,
+      default: undefined,
+      validate: {
+        validator: (value: number) =>
+          Number.isFinite(value) && value > 0,
+        message: 'Route distance must be positive',
+      },
+    },
+
+    routeDurationSeconds: {
+      type: Number,
+      min: 0,
+      default: undefined,
+      validate: {
+        validator: (value: number) =>
+          Number.isFinite(value) && value > 0,
+        message: 'Route duration must be positive',
+      },
     },
 
     departureTime: {
@@ -238,6 +282,22 @@ rideSchema.index(
       },
     },
   },
+);
+
+// Geographic indexes for nearby ride discovery
+rideSchema.index(
+  { 'origin.point': '2dsphere' },
+  { name: 'ride_origin_geo' },
+);
+
+rideSchema.index(
+  { 'destination.point': '2dsphere' },
+  { name: 'ride_destination_geo' },
+);
+
+rideSchema.index(
+  { routeGeometry: '2dsphere' },
+  { name: 'ride_route_geo' },
 );
 
 const Ride = mongoose.model<IRide>(

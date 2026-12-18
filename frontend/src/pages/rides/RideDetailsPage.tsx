@@ -16,6 +16,8 @@ import {
 
 import BookRideButton from '../../components/bookings/BookRideButton';
 
+import JourneyMap from '../../components/maps/JourneyMap';
+
 import Card from '../../components/ui/Card';
 import Button from '../../components/ui/Button';
 import Alert from '../../components/ui/Alert';
@@ -340,6 +342,22 @@ function RideDetailsContent({
 
               </div>
 
+            </Card>
+
+            {/* Journey map */}
+            <Card className="space-y-4">
+              <h2 className="text-xl font-bold text-heading">
+                Journey map
+              </h2>
+
+              <JourneyMap
+                origin={ride.origin}
+                destination={ride.destination}
+                routeGeometry={ride.routeGeometry}
+                routeDistanceMeters={ride.routeDistanceMeters}
+                routeDurationSeconds={ride.routeDurationSeconds}
+                height={360}
+              />
             </Card>
 
             {/* Driver information */}

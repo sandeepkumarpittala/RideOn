@@ -1,5 +1,8 @@
-
 import type { VehicleType } from './vehicle.types';
+
+import type {
+  GeoLineString,
+} from './location.types';
 
 export type RideStatus =
   | 'published'
@@ -28,7 +31,8 @@ export interface RideVehicle {
   color: string;
 }
 
-export interface PrivateRideVehicle extends RideVehicle {
+export interface PrivateRideVehicle
+  extends RideVehicle {
   registrationNumber: string;
   isActive: boolean;
 }
@@ -37,6 +41,11 @@ export interface RideBase {
   _id: string;
   origin: RideLocation;
   destination: RideLocation;
+
+  routeGeometry?: GeoLineString;
+  routeDistanceMeters?: number;
+  routeDurationSeconds?: number;
+
   departureTime: string;
   price: number;
   totalSeats: number;

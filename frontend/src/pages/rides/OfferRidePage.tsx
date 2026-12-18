@@ -1,3 +1,4 @@
+import AddressSearch from '../../components/maps/AddressSearch';
 
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -25,6 +26,12 @@ import Button from '../../components/ui/Button';
 import Card from '../../components/ui/Card';
 import Alert from '../../components/ui/Alert';
 import Spinner from '../../components/ui/Spinner';
+
+import LocationPicker from '../../components/maps/LocationPicker';
+
+import type {
+  MapCoordinates,
+} from '../../components/maps/RideMap';
 
 import { useAuth } from '../../hooks/useAuth';
 
@@ -87,6 +94,12 @@ function OfferRideForm({
 
   const [publishedRide, setPublishedRide] =
     useState<Ride | null>(null);
+
+  const [originCoordinates, setOriginCoordinates] =
+    useState<MapCoordinates | null>(null);
+
+  const [destinationCoordinates, setDestinationCoordinates] =
+    useState<MapCoordinates | null>(null);
 
   const submittingRef = useRef(false);
 
@@ -191,10 +204,12 @@ function OfferRideForm({
 
           origin: {
             address: data.pickup,
+            ...(originCoordinates ?? {}),
           },
 
           destination: {
             address: data.destination,
+            ...(destinationCoordinates ?? {}),
           },
 
           departureTime,
@@ -212,6 +227,9 @@ function OfferRideForm({
 
       reset(getDefaultValues());
 
+      setOriginCoordinates(null);
+      setDestinationCoordinates(null);
+
       window.scrollTo({
         top: 0,
         behavior: 'smooth',
@@ -226,6 +244,9 @@ function OfferRideForm({
   function handlePublishAnother() {
     setPublishedRide(null);
     setActionError('');
+
+    setOriginCoordinates(null);
+    setDestinationCoordinates(null);
 
     reset({
       ...getDefaultValues(),
@@ -513,7 +534,11 @@ function OfferRideForm({
                     maxLength={200}
                     disabled={isSubmitting}
                     error={errors.pickup?.message}
-                    {...register('pickup')}
+                    {...register('pickup', {
+                      onChange: () => {
+                        setOriginCoordinates(null);
+                      },
+                    })}
                   />
 
                   <Input
@@ -522,13 +547,67 @@ function OfferRideForm({
                     maxLength={200}
                     disabled={isSubmitting}
                     error={errors.destination?.message}
-                    {...register('destination')}
+                    {...register('destination', {
+                      onChange: () => {
+                        setDestinationCoordinates(null);
+                      },
+                    })}
                   />
 
                   <p className="text-xs text-muted">
                     Enter recognizable public pickup and
                     destination locations.
                   </p>
+
+                  <AddressSearch
+                    label="Search pickup location"
+                    token={token}
+                    disabled={isSubmitting}
+                    onSelect={(location) => {
+                      setValue(
+                        'pickup',
+                        location.address.slice(0, 200),
+                        {
+                          shouldDirty: true,
+                          shouldValidate: true,
+                        },
+                      );
+
+                      setOriginCoordinates({
+                        latitude: location.latitude,
+                        longitude: location.longitude,
+                      });
+                    }}
+                  />
+
+                  <AddressSearch
+                    label="Search destination"
+                    token={token}
+                    disabled={isSubmitting}
+                    onSelect={(location) => {
+                      setValue(
+                        'destination',
+                        location.address.slice(0, 200),
+                        {
+                          shouldDirty: true,
+                          shouldValidate: true,
+                        },
+                      );
+
+                      setDestinationCoordinates({
+                        latitude: location.latitude,
+                        longitude: location.longitude,
+                      });
+                    }}
+                  />
+
+                  <LocationPicker
+                    origin={originCoordinates}
+                    destination={destinationCoordinates}
+                    onOriginChange={setOriginCoordinates}
+                    onDestinationChange={setDestinationCoordinates}
+                    disabled={isSubmitting}
+                  />
                 </div>
 
                 {/* Departure details */}

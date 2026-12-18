@@ -15,7 +15,9 @@
     "test:vehicle": "npm run build && node --test --test-concurrency=1 tests/integration/vehicle-*.test.js",
     "test:user": "npm run build && node --test --test-concurrency=1 tests/integration/user-*.test.js",
     "test:password": "npm run build && node --test --test-concurrency=1 tests/integration/user-password-*.test.js",
-    "test:ride": "npm run build && node --test --test-concurrency=1 tests/integration/ride-*.test.js"
+    "test:ride": "npm run build && node --test --test-concurrency=1 tests/integration/ride-*.test.js",
+    "test:matching": "npm run build && node --test tests/unit/route-matching.test.js",
+    "test:smart-search": "npm run build && node --test tests/integration/ride-smart-search.test.js"
   },
   "keywords": [],
   "author": "",

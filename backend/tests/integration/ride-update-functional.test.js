@@ -276,6 +276,22 @@ describe('Ride update functional API', () => {
             longitude: 78.3489,
         };
 
+        const expectedOrigin = {
+            ...origin,
+            point: {
+                type: 'Point',
+                coordinates: [78.4483, 17.4375],
+            },
+        };
+
+        const expectedDestination = {
+            ...destination,
+            point: {
+                type: 'Point',
+                coordinates: [78.3489, 17.4401],
+            },
+        };
+
         const response = await updateRide({
             origin,
             destination,
@@ -285,20 +301,28 @@ describe('Ride update functional API', () => {
             response,
         );
 
-        assert.deepEqual(updated.origin, origin);
+        // Verify geographic data in the API response.
+        assert.deepEqual(
+            updated.origin,
+            expectedOrigin,
+        );
 
         assert.deepEqual(
             updated.destination,
-            destination,
+            expectedDestination,
         );
 
+        // Verify geographic data persisted in MongoDB.
         const stored = await getStoredRide();
 
-        assert.deepEqual(stored.origin, origin);
+        assert.deepEqual(
+            stored.origin,
+            expectedOrigin,
+        );
 
         assert.deepEqual(
             stored.destination,
-            destination,
+            expectedDestination,
         );
     });
 

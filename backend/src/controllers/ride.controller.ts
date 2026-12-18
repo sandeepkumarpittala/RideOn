@@ -1,3 +1,6 @@
+import { buildRideLocation } from '../utils/geo.utils.js';
+import { buildRideRoute } from '../utils/ride-routing.utils.js';
+
 
 import type {
   Request,
@@ -87,6 +90,12 @@ export const createRide = async (
 
     const driverId = req.user.id;
 
+    // Generate optional road geometry outside the transaction.
+    const routeFields = await buildRideRoute(
+      origin,
+      destination,
+    );
+
     // 3. Execute ride creation inside a transaction
     const ride = await runTransaction(
       async (session) => {
@@ -157,8 +166,9 @@ export const createRide = async (
             {
               driver: driverId,
               vehicle: selectedVehicle._id,
-              origin,
-              destination,
+              origin: buildRideLocation(origin),
+              destination: buildRideLocation(destination),
+              ...(routeFields ?? {}),
               departureTime,
               price,
               description,
@@ -338,6 +348,9 @@ function getPublicRideStages(): PipelineStage[] {
         vehicle: 1,
         origin: 1,
         destination: 1,
+        routeGeometry: 1,
+        routeDistanceMeters: 1,
+        routeDurationSeconds: 1,
         departureTime: 1,
         price: 1,
         totalSeats: 1,
@@ -714,6 +727,64 @@ export const updateRide = async (
     const driverId = req.user.id;
     const updates = result.data;
 
+    const locationsChanged =
+      updates.origin !== undefined ||
+      updates.destination !== undefined;
+
+    let routeFields: Awaited<
+      ReturnType<typeof buildRideRoute>
+    > = null;
+
+    let routeSourceUpdatedAt: Date | undefined;
+
+    if (locationsChanged) {
+      const routeSource = await Ride.findOne({
+        _id: idResult.data,
+        driver: driverId,
+      });
+
+      if (!routeSource) {
+        throw new TransactionError(
+          404,
+          'Ride not found',
+        );
+      }
+
+      if (
+        routeSource.status !== 'published' ||
+        routeSource.availableSeats !== 1 ||
+        routeSource.departureTime.getTime() <= Date.now()
+      ) {
+        throw new TransactionError(
+          409,
+          'Only future published and unbooked rides can be updated',
+        );
+      }
+
+      const routeOrigin =
+        updates.origin ?? routeSource.origin;
+
+      const routeDestination =
+        updates.destination ?? routeSource.destination;
+
+      if (
+        normalizeRideLocation(routeOrigin.address) ===
+        normalizeRideLocation(routeDestination.address)
+      ) {
+        throw new TransactionError(
+          400,
+          'Pickup and destination must be different',
+        );
+      }
+
+      routeSourceUpdatedAt = routeSource.updatedAt;
+
+      routeFields = await buildRideRoute(
+        routeOrigin,
+        routeDestination,
+      );
+    }
+
     // 4. Execute ride update inside a transaction
     const updatedRide = await runTransaction(
       async (session) => {
@@ -749,6 +820,18 @@ export const updateRide = async (
           throw new TransactionError(
             409,
             'Past rides cannot be updated',
+          );
+        }
+
+        // Reject changes made while routing was being prepared.
+        if (
+          routeSourceUpdatedAt !== undefined &&
+          existingRide.updatedAt.getTime() !==
+            routeSourceUpdatedAt.getTime()
+        ) {
+          throw new TransactionError(
+            409,
+            'Ride has changed. Please refresh and try again.',
           );
         }
 
@@ -847,6 +930,29 @@ export const updateRide = async (
           );
         }
 
+        // Generate consistent geographic data.
+        const geographicUpdates = {
+          ...updates,
+          ...(routeFields ?? {}),
+
+          ...(updates.origin !== undefined
+            ? {
+                origin: buildRideLocation(
+                  updates.origin,
+                ),
+              }
+            : {}),
+
+          ...(updates.destination !== undefined
+            ? {
+                destination: buildRideLocation(
+                  updates.destination,
+                ),
+              }
+            : {}),
+        };
+
+
         // Update ride using the transaction session
         const ride = await Ride.findOneAndUpdate(
           {
@@ -862,7 +968,17 @@ export const updateRide = async (
             updatedAt: existingRide.updatedAt,
           },
           {
-            $set: updates,
+            $set: geographicUpdates,
+
+            ...(locationsChanged && routeFields === null
+              ? {
+                  $unset: {
+                    routeGeometry: 1,
+                    routeDistanceMeters: 1,
+                    routeDurationSeconds: 1,
+                  },
+                }
+              : {}),
           },
           {
             session,
