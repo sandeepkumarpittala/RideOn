@@ -1,3 +1,4 @@
+import BookingChatButton from '../../components/bookings/BookingChatButton';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 
@@ -753,6 +754,14 @@ function BookingCard({
           {booking._id}
         </p>
 
+      </div>
+
+      <div className="flex flex-wrap gap-2">
+        <BookingChatButton
+          bookingId={booking._id}
+          status={booking.status}
+          from="driver"
+        />
       </div>
 
       <DriverBookingActions

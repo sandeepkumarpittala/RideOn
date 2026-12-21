@@ -15,6 +15,7 @@ import RideDetailsPage from '../pages/rides/RideDetailsPage';
 import MyRidesPage from '../pages/rides/MyRidesPage';
 import MyBookingsPage from '../pages/bookings/MyBookingsPage';
 import DriverBookingsPage from '../pages/bookings/DriverBookingsPage';
+import ChatPage from '../pages/chat/ChatPage';
 import EditRidePage from '../pages/rides/EditRidePage';
 import NotFoundPage from '../pages/NotFoundPage';
 import ApiTestPage from '../pages/ApiTestPage';
@@ -57,6 +58,11 @@ export default function AppRoutes() {
 
         {/* Protected routes */}
         <Route element={<ProtectedRoute />}>
+
+          <Route
+            path="chat/:bookingId"
+            element={<ChatPage />}
+          />
 
           <Route
             path="dashboard"

@@ -3,7 +3,16 @@ import 'dotenv/config';
 
 import mongoose from 'mongoose';
 
-import type { Server } from 'node:http';
+import {
+  createServer,
+  type Server,
+} from 'node:http';
+
+import type {
+  Server as SocketServer,
+} from 'socket.io';
+
+import { initializeSocket } from './config/socket.js';
 
 import app from './app.js';
 
@@ -19,6 +28,8 @@ const PORT = Number(process.env.PORT || 5000);
 const SHUTDOWN_TIMEOUT_MS = 30_000;
 
 let server: Server | null = null;
+
+let io: SocketServer | null = null;
 
 let isShuttingDown = false;
 
@@ -81,7 +92,14 @@ const shutdown = async (
     // Stop accepting HTTP requests and stop
     // scheduling new expiration operations.
     const results = await Promise.allSettled([
-      closeHttpServer(),
+      (async () => {
+        if (io) {
+          await io.close();
+          io = null;
+        }
+
+        await closeHttpServer();
+      })(),
       stopRideExpirationJob(),
     ]);
 
@@ -141,7 +159,9 @@ const startServer = async (): Promise<void> => {
   }
 
   await new Promise<void>((resolve, reject) => {
-    const httpServer = app.listen(PORT);
+    const httpServer = createServer(app);
+
+    io = initializeSocket(httpServer);
 
     server = httpServer;
 
@@ -166,6 +186,8 @@ const startServer = async (): Promise<void> => {
     httpServer.once('error', onStartupError);
 
     httpServer.once('listening', onListening);
+
+    httpServer.listen(PORT);
   });
 
   if (isShuttingDown) {
