@@ -294,6 +294,45 @@ export default function ProfilePage() {
           </div>
         </div>
 
+        {/* Reputation and safety */}
+        <div className="mb-8 grid gap-4 sm:grid-cols-2">
+          <Link
+            to={`/users/${encodeURIComponent(user.id)}/reviews`}
+            className="rounded-xl border border-slate-200 bg-white p-5 transition-colors hover:border-primary"
+          >
+            <h2 className="font-semibold text-heading">
+              My reputation and reviews
+            </h2>
+
+            <p className="mt-2 text-sm text-muted">
+              View your driver and passenger ratings,
+              and feedback from completed journeys.
+            </p>
+
+            <p className="mt-3 text-sm font-medium text-primary">
+              View my reviews
+            </p>
+          </Link>
+
+          <Link
+            to="/reports/my"
+            className="rounded-xl border border-slate-200 bg-white p-5 transition-colors hover:border-primary"
+          >
+            <h2 className="font-semibold text-heading">
+              My safety reports
+            </h2>
+
+            <p className="mt-2 text-sm text-muted">
+              View your confidential safety reports
+              and track their current status.
+            </p>
+
+            <p className="mt-3 text-sm font-medium text-primary">
+              View my reports
+            </p>
+          </Link>
+        </div>
+
         {/* Profile and security forms */}
         <div className="grid items-start gap-6 lg:grid-cols-2">
 

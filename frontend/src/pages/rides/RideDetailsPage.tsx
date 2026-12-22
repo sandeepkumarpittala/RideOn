@@ -26,6 +26,7 @@ import Spinner from '../../components/ui/Spinner';
 import { getRideById } from '../../services/ride.service';
 
 import { useAuth } from '../../hooks/useAuth';
+import UserReputationLink from '../../components/reviews/UserReputationLink';
 
 import type {
   PublicRide,
@@ -386,6 +387,12 @@ function RideDetailsContent({
                     Ride On member
                   </p>
 
+                  <UserReputationLink
+                    userId={ride.driver._id}
+                    role="driver"
+                    showRating
+                  />
+
                 </div>
 
               </div>
@@ -416,7 +423,7 @@ function RideDetailsContent({
 
                     <p className="mt-1 text-sm capitalize text-muted">
                       {ride.vehicle.vehicleType}
-                      {' · '}
+                      {' Â· '}
                       {ride.vehicle.color}
                     </p>
 

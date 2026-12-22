@@ -1,4 +1,6 @@
 import BookingChatButton from '../../components/bookings/BookingChatButton';
+import BookingFeedbackActions from '../../components/bookings/BookingFeedbackActions';
+import UserReputationLink from '../../components/reviews/UserReputationLink';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 
@@ -763,6 +765,18 @@ function BookingCard({
           from="passenger"
         />
       </div>
+
+      {driver?._id && (
+        <UserReputationLink
+          userId={driver._id}
+          role="driver"
+        />
+      )}
+
+      <BookingFeedbackActions
+        bookingId={booking._id}
+        status={booking.status}
+      />
 
       {/* Passenger cancellation */}
       {booking.status === 'confirmed' &&

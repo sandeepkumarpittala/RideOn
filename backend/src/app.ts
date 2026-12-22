@@ -11,6 +11,8 @@ import vehicleRoutes from './routes/vehicle.routes.js';
 import rideRoutes from './routes/ride.routes.js';
 import bookingRoutes from './routes/booking.routes.js';
 import chatRoutes from './routes/chat.routes.js';
+import reviewRoutes from './routes/review.routes.js';
+import reportRoutes from './routes/report.routes.js';
 import locationRoutes from './routes/location.routes.js';
 
 import { errorHandler } from './middleware/error.middleware.js';
@@ -87,6 +89,8 @@ app.use('/api/vehicles', vehicleRoutes);
 app.use('/api/rides', rideRoutes);
 app.use('/api/bookings', bookingRoutes);
 app.use('/api/chat', chatRoutes);
+app.use('/api/reviews', reviewRoutes);
+app.use('/api/reports', reportRoutes);
 app.use('/api/locations', locationRoutes);
 
 // 404 handler

@@ -5,6 +5,8 @@ import dns from 'node:dns';
 import Ride from '../models/ride.model.js';
 import Booking from '../models/booking.model.js';
 import Message from '../models/message.model.js';
+import Review from '../models/review.model.js';
+import Report from '../models/report.model.js';
 
 // Workaround for local DNS SRV resolution failure
 dns.setServers(['8.8.8.8', '1.1.1.1']);
@@ -57,6 +59,30 @@ const connectDB = async (): Promise<void> => {
 
   await Message.init();
   await Message.createIndexes();
+
+  // Initialize review indexes.
+  console.log(
+    'Initializing review database indexes...',
+  );
+
+  await Review.init();
+  await Review.createIndexes();
+
+  // Initialize report indexes.
+  console.log(
+    'Initializing report database indexes...',
+  );
+
+  await Report.init();
+  await Report.createIndexes();
+
+  console.log(
+    'Report database indexes initialized successfully',
+  );
+
+  console.log(
+    'Review database indexes initialized successfully',
+  );
 
   console.log(
     'Message database indexes initialized successfully',
