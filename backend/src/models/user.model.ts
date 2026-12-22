@@ -8,6 +8,7 @@ export interface IUser extends Document {
   phone?: string;
   role: 'user' | 'admin';
   isActive: boolean;
+  activityRevision: number;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -45,6 +46,13 @@ const userSchema = new Schema<IUser>(
       type: String,
       enum: ['user', 'admin'],
       default: 'user',
+    },
+
+    activityRevision: {
+      type: Number,
+      default: 0,
+      min: 0,
+      select: false,
     },
 
     isActive: {

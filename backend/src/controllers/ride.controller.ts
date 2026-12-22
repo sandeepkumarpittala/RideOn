@@ -23,6 +23,7 @@ import {
   TransactionError,
   runTransaction,
   lockActiveVehicle,
+  lockActiveUser,
 } from '../utils/transaction.js';
 
 import {
@@ -99,6 +100,19 @@ export const createRide = async (
     // 3. Execute ride creation inside a transaction
     const ride = await runTransaction(
       async (session) => {
+        // Coordinate ride creation with account suspension.
+        const activeDriver = await lockActiveUser(
+          driverId,
+          session,
+        );
+
+        if (!activeDriver) {
+          throw new TransactionError(
+            403,
+            'Driver account is not active',
+          );
+        }
+
         // Coordinate writes to the selected vehicle
         const selectedVehicle =
           await lockActiveVehicle(

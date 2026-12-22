@@ -10,7 +10,7 @@ import type {
 
 import Booking from '../models/booking.model.js';
 import Ride from '../models/ride.model.js';
-import User from '../models/user.model.js';
+
 
 import {
   createBookingSchema,
@@ -20,6 +20,7 @@ import {
   runTransaction,
   TransactionError,
   lockActiveVehicle,
+  lockActiveUser,
 } from '../utils/transaction.js';
 
 import {
@@ -76,11 +77,11 @@ export const createBooking = async (
     // 3. Execute booking transaction
     const booking = await runTransaction(
       async (session) => {
-        // Verify passenger account
-        const passenger = await User.exists({
-          _id: passengerId,
-          isActive: true,
-        }).session(session);
+        // Coordinate booking and passenger suspension.
+        const passenger = await lockActiveUser(
+          passengerId,
+          session,
+        );
 
         if (!passenger) {
           throw new TransactionError(
@@ -134,11 +135,11 @@ export const createBooking = async (
           );
         }
 
-        // Verify driver account
-        const driver = await User.exists({
-          _id: ride.driver,
-          isActive: true,
-        }).session(session);
+        // Coordinate booking and driver suspension.
+        const driver = await lockActiveUser(
+          ride.driver,
+          session,
+        );
 
         if (!driver) {
           throw new TransactionError(

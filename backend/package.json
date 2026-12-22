@@ -20,7 +20,8 @@
     "test:smart-search": "npm run build && node --test tests/integration/ride-smart-search.test.js",
     "test:chat": "npm run build && node --test --test-concurrency=1 tests/integration/chat-functional.test.js",
     "test:review-report": "npm run build && node --test --test-concurrency=1 tests/integration/review-report-functional.test.js",
-    "test:admin": "npm run build && node --test --test-concurrency=1 tests/integration/admin-functional.test.js"
+    "test:admin": "npm run build && node --test --test-concurrency=1 tests/integration/admin-functional.test.js",
+    "test:admin-concurrency": "npm run build && node --test --test-concurrency=1 tests/integration/admin-account-concurrency.test.js"
   },
   "keywords": [],
   "author": "",

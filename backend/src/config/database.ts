@@ -10,7 +10,9 @@ import Report from '../models/report.model.js';
 import AdminAudit from '../models/admin-audit.model.js';
 
 // Workaround for local DNS SRV resolution failure
-dns.setServers(['8.8.8.8', '1.1.1.1']);
+if (process.env.NODE_ENV === 'development') {
+  dns.setServers(['8.8.8.8', '1.1.1.1']);
+}
 
 const connectDB = async (): Promise<void> => {
   const uri = process.env.MONGODB_URI;

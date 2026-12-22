@@ -10,6 +10,7 @@ const PRIVATE_FIELDS = new Set([
     'jwtsecret',
     'secret',
     'riderevision',
+    'activityrevision',
     'stack',
     'keyvalue',
     'keypattern',

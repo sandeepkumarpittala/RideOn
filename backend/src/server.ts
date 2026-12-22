@@ -17,6 +17,7 @@ import { initializeSocket } from './config/socket.js';
 import app from './app.js';
 
 import connectDB from './config/database.js';
+import { validateProductionEnvironment } from './config/production-env.js';
 
 import {
   startRideExpirationJob,
@@ -150,6 +151,8 @@ const startServer = async (): Promise<void> => {
   ) {
     throw new Error('Invalid server port');
   }
+
+  validateProductionEnvironment();
 
   await connectDB();
 

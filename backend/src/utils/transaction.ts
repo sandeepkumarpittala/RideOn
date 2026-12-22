@@ -5,6 +5,7 @@ import mongoose, {
 } from 'mongoose';
 
 import Vehicle from '../models/vehicle.model.js';
+import User from '../models/user.model.js';
 
 // Represents an expected business rule failure
 export class TransactionError extends Error {
@@ -73,4 +74,37 @@ export async function lockActiveVehicle(
       timestamps: false,
     },
   );
+}
+
+
+// Coordinate journey creation against account suspension.
+export async function lockActiveUser(
+  userId: string | Types.ObjectId,
+  session: ClientSession,
+) {
+  if (!session.inTransaction()) {
+    throw new Error(
+      'Account coordination requires an active transaction',
+    );
+  }
+
+  return User.findOneAndUpdate(
+    {
+      _id: userId,
+      isActive: true,
+    },
+    {
+      $inc: {
+        activityRevision: 1,
+      },
+    },
+    {
+      session,
+      returnDocument: 'after',
+      runValidators: true,
+      timestamps: false,
+    },
+  )
+    .select('_id')
+    .lean();
 }

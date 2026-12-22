@@ -1,36 +1,96 @@
-import { lazy, Suspense } from 'react';
-import Spinner from '../components/ui/Spinner';
+﻿import { lazy } from 'react';
 
-import { Routes, Route } from 'react-router-dom';
+import {
+  Routes,
+  Route,
+} from 'react-router-dom';
 
 import MainLayout from '../components/layout/MainLayout';
 
 import HomePage from '../pages/HomePage';
-import LoginPage from '../pages/auth/LoginPage';
-import RegisterPage from '../pages/auth/RegisterPage';
-import DashboardPage from '../pages/dashboard/DashboardPage';
-import ProfilePage from '../pages/profile/ProfilePage';
-import MyVehiclesPage from '../pages/vehicles/MyVehiclesPage';
-import FindRidePage from '../pages/rides/FindRidePage';
-import OfferRidePage from '../pages/rides/OfferRidePage';
-import RideDetailsPage from '../pages/rides/RideDetailsPage';
-import MyRidesPage from '../pages/rides/MyRidesPage';
-import MyBookingsPage from '../pages/bookings/MyBookingsPage';
-import DriverBookingsPage from '../pages/bookings/DriverBookingsPage';
-import ChatPage from '../pages/chat/ChatPage';
-import UserReviewsPage from '../pages/reviews/UserReviewsPage';
-import MyReportsPage from '../pages/reports/MyReportsPage';
-import EditRidePage from '../pages/rides/EditRidePage';
+
 import NotFoundPage from '../pages/NotFoundPage';
-import ApiTestPage from '../pages/ApiTestPage';
 
 import ProtectedRoute from './ProtectedRoute';
+
+import GuestRoute from './GuestRoute';
+
 import AdminRoute from './AdminRoute';
 
+// Authentication pages.
+const LoginPage = lazy(
+  () => import('../pages/auth/LoginPage'),
+);
+
+const RegisterPage = lazy(
+  () => import('../pages/auth/RegisterPage'),
+);
+
+// Account pages.
+const DashboardPage = lazy(
+  () => import('../pages/dashboard/DashboardPage'),
+);
+
+const ProfilePage = lazy(
+  () => import('../pages/profile/ProfilePage'),
+);
+
+const MyVehiclesPage = lazy(
+  () => import('../pages/vehicles/MyVehiclesPage'),
+);
+
+// Ride pages.
+const FindRidePage = lazy(
+  () => import('../pages/rides/FindRidePage'),
+);
+
+const OfferRidePage = lazy(
+  () => import('../pages/rides/OfferRidePage'),
+);
+
+const RideDetailsPage = lazy(
+  () => import('../pages/rides/RideDetailsPage'),
+);
+
+const MyRidesPage = lazy(
+  () => import('../pages/rides/MyRidesPage'),
+);
+
+const EditRidePage = lazy(
+  () => import('../pages/rides/EditRidePage'),
+);
+
+// Booking pages.
+const MyBookingsPage = lazy(
+  () => import('../pages/bookings/MyBookingsPage'),
+);
+
+const DriverBookingsPage = lazy(
+  () => import('../pages/bookings/DriverBookingsPage'),
+);
+
+// Chat, reviews and safety reporting.
+const ChatPage = lazy(
+  () => import('../pages/chat/ChatPage'),
+);
+
+const UserReviewsPage = lazy(
+  () => import('../pages/reviews/UserReviewsPage'),
+);
+
+const MyReportsPage = lazy(
+  () => import('../pages/reports/MyReportsPage'),
+);
+
+// Administration.
 const AdminPage = lazy(
   () => import('../pages/admin/AdminPage'),
 );
-import GuestRoute from './GuestRoute';
+
+// Development tools.
+const ApiTestPage = lazy(
+  () => import('../pages/ApiTestPage'),
+);
 
 export default function AppRoutes() {
   return (
@@ -38,7 +98,11 @@ export default function AppRoutes() {
       <Route element={<MainLayout />}>
 
         {/* Public routes */}
-        <Route index element={<HomePage />} />
+
+        <Route
+          index
+          element={<HomePage />}
+        />
 
         <Route
           path="rides/find"
@@ -51,6 +115,7 @@ export default function AppRoutes() {
         />
 
         {/* Guest-only routes */}
+
         <Route element={<GuestRoute />}>
 
           <Route
@@ -65,22 +130,19 @@ export default function AppRoutes() {
 
         </Route>
 
-        {/* Protected routes */}
+        {/* Authenticated routes */}
+
         <Route element={<ProtectedRoute />}>
 
+          {/* Administrator routes */}
+
           <Route element={<AdminRoute />}>
+
             <Route
               path="admin"
-              element={
-                <Suspense fallback={
-                  <div className="flex min-h-64 items-center justify-center">
-                    <Spinner size="lg" />
-                  </div>
-                }>
-                  <AdminPage />
-                </Suspense>
-              }
+              element={<AdminPage />}
             />
+
           </Route>
 
           <Route
@@ -141,6 +203,7 @@ export default function AppRoutes() {
         </Route>
 
         {/* Development-only route */}
+
         {import.meta.env.DEV && (
           <Route
             path="api-test"
@@ -148,7 +211,8 @@ export default function AppRoutes() {
           />
         )}
 
-        {/* 404 route */}
+        {/* Fallback */}
+
         <Route
           path="*"
           element={<NotFoundPage />}

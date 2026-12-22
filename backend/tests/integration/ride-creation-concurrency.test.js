@@ -524,9 +524,20 @@ describe('Concurrent ride creation API', () => {
             },
         );
 
+        const expectedUsers = originalUsers.map(
+            (user) =>
+                String(user._id) === driver.id
+                    ? {
+                        ...user,
+                        activityRevision:
+                            (user.activityRevision ?? 0) + 1,
+                    }
+                    : user,
+        );
+
         assert.deepEqual(
             await getStoredUsers(),
-            originalUsers,
+            expectedUsers,
         );
 
         assert.equal(
