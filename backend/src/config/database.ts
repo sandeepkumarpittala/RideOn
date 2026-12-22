@@ -7,6 +7,7 @@ import Booking from '../models/booking.model.js';
 import Message from '../models/message.model.js';
 import Review from '../models/review.model.js';
 import Report from '../models/report.model.js';
+import AdminAudit from '../models/admin-audit.model.js';
 
 // Workaround for local DNS SRV resolution failure
 dns.setServers(['8.8.8.8', '1.1.1.1']);
@@ -75,6 +76,17 @@ const connectDB = async (): Promise<void> => {
 
   await Report.init();
   await Report.createIndexes();
+
+  console.log(
+    'Initializing admin audit indexes...',
+  );
+
+  await AdminAudit.init();
+  await AdminAudit.createIndexes();
+
+  console.log(
+    'Admin audit indexes initialized successfully',
+  );
 
   console.log(
     'Report database indexes initialized successfully',

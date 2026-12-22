@@ -1,3 +1,5 @@
+import { lazy, Suspense } from 'react';
+import Spinner from '../components/ui/Spinner';
 
 import { Routes, Route } from 'react-router-dom';
 
@@ -23,6 +25,11 @@ import NotFoundPage from '../pages/NotFoundPage';
 import ApiTestPage from '../pages/ApiTestPage';
 
 import ProtectedRoute from './ProtectedRoute';
+import AdminRoute from './AdminRoute';
+
+const AdminPage = lazy(
+  () => import('../pages/admin/AdminPage'),
+);
 import GuestRoute from './GuestRoute';
 
 export default function AppRoutes() {
@@ -60,6 +67,21 @@ export default function AppRoutes() {
 
         {/* Protected routes */}
         <Route element={<ProtectedRoute />}>
+
+          <Route element={<AdminRoute />}>
+            <Route
+              path="admin"
+              element={
+                <Suspense fallback={
+                  <div className="flex min-h-64 items-center justify-center">
+                    <Spinner size="lg" />
+                  </div>
+                }>
+                  <AdminPage />
+                </Suspense>
+              }
+            />
+          </Route>
 
           <Route
             path="users/:userId/reviews"

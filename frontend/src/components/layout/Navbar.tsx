@@ -239,6 +239,17 @@ export default function Navbar() {
                   {/* Account navigation */}
                   <div className="p-2">
 
+                    {user.role === 'admin' && (
+                      <NavLink
+                        to="/admin"
+                        onClick={closeMenu}
+                        className="flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-semibold text-primary hover:bg-primary-light"
+                      >
+                        <LayoutDashboard className="h-4 w-4" />
+                        Admin Dashboard
+                      </NavLink>
+                    )}
+
                     {/* Dashboard */}
                     <NavLink
                       to="/dashboard"
@@ -474,6 +485,17 @@ export default function Navbar() {
                 </div>
 
               </div>
+
+              {user.role === 'admin' && (
+                <NavLink
+                  to="/admin"
+                  onClick={closeMenu}
+                  className="flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-semibold text-primary hover:bg-primary-light"
+                >
+                  <LayoutDashboard className="h-5 w-5" />
+                  Admin Dashboard
+                </NavLink>
+              )}
 
               {/* Mobile dashboard */}
               <NavLink

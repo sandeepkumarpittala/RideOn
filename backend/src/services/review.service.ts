@@ -1,4 +1,4 @@
-﻿import { Types } from 'mongoose';
+import { Types } from 'mongoose';
 
 import Review, {
   type IReview,
@@ -308,6 +308,8 @@ export const getUserReputation = async (
     await Review.aggregate<RatingAggregate>([
       {
         $match: {
+          isHidden: { $ne: true },
+
           recipient: new Types.ObjectId(
             validUserId,
           ),
@@ -407,6 +409,8 @@ export const getReceivedReviews = async (
 
   const filter = {
     recipient: validUserId,
+
+    isHidden: { $ne: true },
     ...(role ? { recipientRole: role } : {}),
   };
 

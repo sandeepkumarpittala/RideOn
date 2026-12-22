@@ -1,4 +1,4 @@
-﻿import mongoose, {
+import mongoose, {
   Schema,
   type Types,
 } from 'mongoose';
@@ -14,6 +14,7 @@ export interface IReview {
   recipientRole: ReviewRecipientRole;
   rating: number;
   comment: string;
+  isHidden: boolean;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -59,6 +60,12 @@ const reviewSchema = new Schema<IReview>(
         validator: Number.isInteger,
         message: 'Rating must be an integer',
       },
+    },
+
+    isHidden: {
+      type: Boolean,
+      default: false,
+      required: true,
     },
 
     comment: {
